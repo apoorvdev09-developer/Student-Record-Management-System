@@ -27,12 +27,12 @@ def save_data(students):
 if "students" not in st.session_state:
   load_data()
 
-def average(student):
+def average():
   if len(st.session_state.students)==0:
     return None
   else:
    return sum(student["Marks"] for student in st.session_state.students)/len(st.session_state.students)
-def maximum(student):
+def maximum():
   if len(st.session_state.students)==0:
       return None
   else:
@@ -49,15 +49,14 @@ if option=="Dashboard":
         st.title("Welcome to Student Dashboard")
         st.caption("Your Centralised Student Management Dashboard")
         st.divider()
+        average_value=average()
+        maxim=maximum()
         col1,col2,col3=st.columns(3)
         with col1:
            with st.container(border=True):
             st.metric("Total Students:",len(st.session_state.students))
         with col2:
-            for student in st.session_state.students:
-              average_value=average(student)
-              average_value=round(average_value,2)
-            if average_value==0:
+            if average_value is None:
                 with st.container(border=True):
                   st.metric("Average","None")
             else:
@@ -65,8 +64,6 @@ if option=="Dashboard":
                  st.metric("Average:",average_value)
 
         with col3:
-         for student in st.session_state.students:
-           maxim=maximum(student)
          if maxim==0:
              with st.container(border=True):
                st.metric("Highest Marks","None")
@@ -139,21 +136,20 @@ if option=="Add Student":
         else:
            st.warning("Duplicate Roll Number Detected!")
 #VIEW STUDENTS
-with st.container(border=True):
- st.header("All Students")
- st.caption("Manage and explore all registed student records")
- col1,col2=st.columns(2)
- with col1:
-   st.metric("Total Students",len(st.session_state.students))
- with col2:
-   for student in st.session_state.students:
-    average_value=average(student)
-   if average_value==0:
-     st.metric("Average",average_value)
-   else:
-    st.metric("Average",average_value)
+if option=="View Students":
  with st.container(border=True):
-  if option=="View Students":
+  st.header("All Students")
+  st.caption("Manage and explore all registed student records")
+  col1,col2=st.columns(2)
+  with col1:
+   st.metric("Total Students",len(st.session_state.students))
+  with col2:
+    average_value=average()
+    if average_value is None:
+     st.metric("Average",average_value)
+    else:
+     st.metric("Average",average_value)
+  with st.container(border=True):
    st.header("Student Directory")
    st.caption("All Registered Records")
    st.write(len(st.session_state.students),"students")
